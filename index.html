@@ -178,21 +178,30 @@
 
         /* Virtual Touch/Click Control Buttons */
         .vpad-btn {
-            background: rgba(15, 23, 42, 0.85);
-            border: 1px solid rgba(148, 163, 184, 0.35);
+            background: rgba(15, 23, 42, 0.88);
+            border: 1px solid rgba(148, 163, 184, 0.4);
             color: #e2e8f0;
-            border-radius: 0.5rem;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 11px;
+            border-radius: 0.65rem;
+            font-family: 'JetBrains Mono', 'Noto Sans KR', sans-serif;
+            font-size: 12px;
             font-weight: 700;
-            padding: 6px 10px;
-            transition: background 0.1s;
+            padding: 10px 13px;
+            min-height: 40px;
+            transition: background 0.1s, transform 0.08s;
             cursor: pointer;
+            touch-action: none;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
         }
         .vpad-btn:active, .vpad-btn.pressed {
             background: #0284c7;
             border-color: #38bdf8;
             color: #ffffff;
+            transform: scale(0.96);
+        }
+
+        canvas, #game3DContainer, #tacticalCanvasWrapper {
+            touch-action: none;
         }
 
         ::-webkit-scrollbar { width: 5px; }
@@ -769,22 +778,22 @@
         </div>
 
         <!-- Interactive On-Screen Flight Controller & Controls Guide (Bottom-Left) -->
-        <div id="reconControlsGuide" class="absolute bottom-3 left-3 z-30 flex flex-col gap-2">
-            <!-- Clickable Virtual Flight Buttons -->
+        <div id="reconControlsGuide" class="absolute bottom-3 left-3 z-30 flex flex-col gap-2 max-w-[calc(100vw-12.5rem)]">
+            <!-- Clickable & Touch Virtual Flight Buttons -->
             <div class="cmd-panel p-2 rounded-xl flex flex-wrap items-center gap-1.5 pointer-events-auto">
-                <button onmousedown="setVirtualKey('KeyW', true)" onmouseup="setVirtualKey('KeyW', false)" onmouseleave="setVirtualKey('KeyW', false)" ontouchstart="setVirtualKey('KeyW', true)" ontouchend="setVirtualKey('KeyW', false)" class="vpad-btn">W 전진</button>
-                <button onmousedown="setVirtualKey('KeyS', true)" onmouseup="setVirtualKey('KeyS', false)" onmouseleave="setVirtualKey('KeyS', false)" ontouchstart="setVirtualKey('KeyS', true)" ontouchend="setVirtualKey('KeyS', false)" class="vpad-btn">S 후진</button>
-                <button onmousedown="setVirtualKey('KeyA', true)" onmouseup="setVirtualKey('KeyA', false)" onmouseleave="setVirtualKey('KeyA', false)" ontouchstart="setVirtualKey('KeyA', true)" ontouchend="setVirtualKey('KeyA', false)" class="vpad-btn">A 좌선회</button>
-                <button onmousedown="setVirtualKey('KeyD', true)" onmouseup="setVirtualKey('KeyD', false)" onmouseleave="setVirtualKey('KeyD', false)" ontouchstart="setVirtualKey('KeyD', true)" ontouchend="setVirtualKey('KeyD', false)" class="vpad-btn">D 우선회</button>
-                <button onmousedown="setVirtualKey('Space', true)" onmouseup="setVirtualKey('Space', false)" onmouseleave="setVirtualKey('Space', false)" ontouchstart="setVirtualKey('Space', true)" ontouchend="setVirtualKey('Space', false)" class="vpad-btn">Space 상승</button>
-                <button onmousedown="setVirtualKey('ShiftLeft', true)" onmouseup="setVirtualKey('ShiftLeft', false)" onmouseleave="setVirtualKey('ShiftLeft', false)" ontouchstart="setVirtualKey('ShiftLeft', true)" ontouchend="setVirtualKey('ShiftLeft', false)" class="vpad-btn">Shift 하강</button>
+                <button data-vkey="KeyW" class="vpad-btn">W 전진</button>
+                <button data-vkey="KeyS" class="vpad-btn">S 후진</button>
+                <button data-vkey="KeyA" class="vpad-btn">A 좌선회</button>
+                <button data-vkey="KeyD" class="vpad-btn">D 우선회</button>
+                <button data-vkey="Space" class="vpad-btn">Space 상승</button>
+                <button data-vkey="ShiftLeft" class="vpad-btn">Shift 하강</button>
                 <button onclick="cycleCameraMode()" class="vpad-btn text-sky-300 border-sky-500/50"><i class="fas fa-video"></i> 시점전환</button>
             </div>
 
             <div class="hidden sm:block text-[11px] text-slate-300 cmd-panel px-3 py-2 rounded-xl space-y-0.5 font-mono-tech pointer-events-none">
-                <div><span class="text-emerald-400 font-bold">W/S/A/D (방향키):</span> 기체 전·후진 및 좌·우 선회 (한글자판 지원)</div>
+                <div><span class="text-emerald-400 font-bold">W/S/A/D (터치버튼):</span> 기체 전·후진 및 좌·우 선회 (한글자판·패드 지원)</div>
                 <div><span class="text-sky-400 font-bold">Space / Shift:</span> 고도 상승 / 하강 &nbsp;|&nbsp; <span class="text-amber-400 font-bold">1~9, 0:</span> 추력 10단계</div>
-                <div><span class="text-slate-200 font-bold">마우스 좌드래그:</span> 기수 방향 조종 &nbsp;|&nbsp; <span class="text-slate-200 font-bold">우클릭:</span> 카메라 시점 전환</div>
+                <div><span class="text-slate-200 font-bold">화면 좌우 드래그(터치):</span> 기수 방향 조종 &nbsp;|&nbsp; <span class="text-slate-200 font-bold">우클릭/버튼:</span> 시점 전환</div>
             </div>
         </div>
     </div>
@@ -896,8 +905,24 @@
                         </div>
 
                         <div class="text-[10px] text-slate-300 leading-snug font-mono-tech">
-                            • <span class="text-amber-400 font-bold">유닛 클릭:</span> 직접 조종 전환 (또는 지도 클릭 이동)<br>
-                            • <span class="text-white font-bold">WASD/방향키:</span> 이동 (<span class="text-amber-300">Shift</span> 질주) &nbsp;|&nbsp; <span class="text-sky-300 font-bold">Space/좌클릭:</span> 방수
+                            • <span class="text-amber-400 font-bold">유닛 터치/클릭:</span> 직접 조종 전환 (또는 지도 터치 이동)<br>
+                            • <span class="text-white font-bold">우측 패드/WASD:</span> 이동 (<span class="text-amber-300">질주</span>) &nbsp;|&nbsp; <span class="text-sky-300 font-bold">방수/터치:</span> 방수
+                        </div>
+                    </div>
+
+                    <!-- Pad/Touch 2D Field D-Pad & Action Controller (Bottom-Right of Map) -->
+                    <div id="pad2DController" class="absolute bottom-3 right-3 z-20 bg-slate-900/92 backdrop-blur-md border border-slate-600/80 p-2 rounded-xl flex items-center gap-2 shadow-xl">
+                        <div class="grid grid-cols-3 gap-1">
+                            <div></div>
+                            <button data-vkey="KeyW" class="vpad-btn !px-2.5 !py-1.5 !min-h-[34px] text-center"><i class="fas fa-arrow-up"></i></button>
+                            <div></div>
+                            <button data-vkey="KeyA" class="vpad-btn !px-2.5 !py-1.5 !min-h-[34px] text-center"><i class="fas fa-arrow-left"></i></button>
+                            <button data-vkey="KeyS" class="vpad-btn !px-2.5 !py-1.5 !min-h-[34px] text-center"><i class="fas fa-arrow-down"></i></button>
+                            <button data-vkey="KeyD" class="vpad-btn !px-2.5 !py-1.5 !min-h-[34px] text-center"><i class="fas fa-arrow-right"></i></button>
+                        </div>
+                        <div class="flex flex-col gap-1.5">
+                            <button data-vkey="Space" class="vpad-btn !px-3 !py-1.5 !min-h-[34px] bg-sky-950/90 border-sky-500/60 text-sky-300"><i class="fas fa-tint mr-1"></i>방수</button>
+                            <button data-vkey="ShiftLeft" class="vpad-btn !px-3 !py-1.5 !min-h-[34px] bg-amber-950/80 border-amber-500/50 text-amber-300"><i class="fas fa-bolt mr-1"></i>질주</button>
                         </div>
                     </div>
                 </div>
@@ -2164,9 +2189,34 @@
         // --- ROBUST UNIFIED KEYBOARD & MOUSE CONTROLS ---
         const keys = {};
 
-        function setVirtualKey(code, pressed) {
+        function setVirtualKey(code, pressed, btnEl = null) {
             keys[code] = pressed;
+            if (btnEl) {
+                if (pressed) btnEl.classList.add('pressed');
+                else btnEl.classList.remove('pressed');
+            }
             ensureControlFocus();
+        }
+
+        function bindVirtualPadButtons() {
+            document.querySelectorAll('[data-vkey]').forEach(btn => {
+                const code = btn.getAttribute('data-vkey');
+                const press = (e) => {
+                    if (e.cancelable) e.preventDefault();
+                    e.stopPropagation();
+                    setVirtualKey(code, true, btn);
+                };
+                const release = (e) => {
+                    if (e && e.cancelable) e.preventDefault();
+                    setVirtualKey(code, false, btn);
+                };
+                btn.addEventListener('mousedown', press);
+                btn.addEventListener('mouseup', release);
+                btn.addEventListener('mouseleave', release);
+                btn.addEventListener('touchstart', press, { passive: false });
+                btn.addEventListener('touchend', release, { passive: false });
+                btn.addEventListener('touchcancel', release, { passive: false });
+            });
         }
 
         function cycleCameraMode() {
@@ -2224,13 +2274,15 @@
 
         window.addEventListener('blur', () => {
             for (const k in keys) keys[k] = false;
+            document.querySelectorAll('.vpad-btn.pressed').forEach(b => b.classList.remove('pressed'));
             isMouseSteering = false;
             isCanvasMouseDown = false;
         });
 
-        // Mouse Drag Yaw Steering + Right/Middle Click Camera Switch in 3D Flight
+        // Mouse & Touch Drag Yaw Steering + Right/Middle Click Camera Switch in 3D Flight
         let isMouseSteering = false;
         let lastMouseX = 0;
+        let activeSteerTouchId = null;
 
         window.addEventListener('mousedown', e => {
             if (gameState.mode !== 'RECON_3D' && gameState.mode !== 'TUTORIAL') return;
@@ -2257,6 +2309,39 @@
         window.addEventListener('mouseup', () => {
             isMouseSteering = false;
         });
+
+        window.addEventListener('touchstart', e => {
+            if (gameState.mode !== 'RECON_3D' && gameState.mode !== 'TUTORIAL') return;
+            if (e.target.closest('button') || e.target.closest('[data-vkey]')) return;
+            if (activeSteerTouchId === null && e.changedTouches.length > 0) {
+                const t = e.changedTouches[0];
+                activeSteerTouchId = t.identifier;
+                lastMouseX = t.clientX;
+            }
+        }, { passive: true });
+
+        window.addEventListener('touchmove', e => {
+            if (activeSteerTouchId === null) return;
+            if (gameState.mode !== 'RECON_3D' && gameState.mode !== 'TUTORIAL') return;
+            for (let i = 0; i < e.changedTouches.length; i++) {
+                const t = e.changedTouches[i];
+                if (t.identifier === activeSteerTouchId) {
+                    const dx = t.clientX - lastMouseX;
+                    lastMouseX = t.clientX;
+                    gameState.droneYaw -= dx * 0.0065;
+                    break;
+                }
+            }
+        }, { passive: true });
+
+        window.addEventListener('touchend', e => {
+            for (let i = 0; i < e.changedTouches.length; i++) {
+                if (e.changedTouches[i].identifier === activeSteerTouchId) {
+                    activeSteerTouchId = null;
+                    break;
+                }
+            }
+        }, { passive: true });
 
         window.addEventListener('contextmenu', e => {
             if (gameState.mode === 'RECON_3D' || gameState.mode === 'TUTORIAL' || gameState.mode === 'SUPPRESSION_2D') {
@@ -2960,54 +3045,69 @@
                 commandCanvasEventsBound = true;
                 window.addEventListener('resize', resize2DCanvas);
 
-                commandCanvas.addEventListener('mousedown', e => {
+                const handleCanvasPointerDown = (clientX, clientY) => {
                     if (gameState.mode !== 'SUPPRESSION_2D') return;
                     ensureControlFocus();
+                    isCanvasMouseDown = true;
 
-                    if (e.button === 0) {
-                        isCanvasMouseDown = true;
+                    const rect = commandCanvas.getBoundingClientRect();
+                    const clickX = clientX - rect.left;
+                    const clickY = clientY - rect.top;
+                    const w = commandCanvas.width, h = commandCanvas.height;
 
-                        const rect = commandCanvas.getBoundingClientRect();
-                        const clickX = e.clientX - rect.left;
-                        const clickY = e.clientY - rect.top;
-                        const w = commandCanvas.width, h = commandCanvas.height;
+                    let camOffsetX = w / 2, camOffsetY = h / 2;
+                    if (gameState.cameraFollowPOV && gameState.firefighterActive) {
+                        const activeObj = gameState.controlledEntityId === 'PLAYER'
+                            ? gameState.ffPos
+                            : (gameState.deployedUnits.find(u => u.id === gameState.controlledEntityId) || gameState.ffPos);
+                        camOffsetX = w / 2 - activeObj.x;
+                        camOffsetY = h / 2 - activeObj.y;
+                    }
 
-                        let camOffsetX = w / 2, camOffsetY = h / 2;
-                        if (gameState.cameraFollowPOV && gameState.firefighterActive) {
-                            const activeObj = gameState.controlledEntityId === 'PLAYER'
-                                ? gameState.ffPos
-                                : (gameState.deployedUnits.find(u => u.id === gameState.controlledEntityId) || gameState.ffPos);
-                            camOffsetX = w / 2 - activeObj.x;
-                            camOffsetY = h / 2 - activeObj.y;
-                        }
+                    const worldClickX = clickX - camOffsetX;
+                    const worldClickY = clickY - camOffsetY;
 
-                        const worldClickX = clickX - camOffsetX;
-                        const worldClickY = clickY - camOffsetY;
+                    if (Math.hypot(worldClickX - gameState.ffPos.x, worldClickY - gameState.ffPos.y) <= 28) {
+                        selectEntityForControl('PLAYER', '특수진화대원');
+                        return;
+                    }
 
-                        if (Math.hypot(worldClickX - gameState.ffPos.x, worldClickY - gameState.ffPos.y) <= 24) {
-                            selectEntityForControl('PLAYER', '특수진화대원');
+                    for (let i = 0; i < gameState.deployedUnits.length; i++) {
+                        const u = gameState.deployedUnits[i];
+                        if (Math.hypot(worldClickX - u.x, worldClickY - u.y) <= 28) {
+                            const names = { FIRE_TRUCK: '소방차', SMOKE_JUMPER: '공중진화대', SUPPLY_TRUCK: '급수지원차' };
+                            selectEntityForControl(u.id, names[u.type]);
                             return;
                         }
+                    }
 
-                        for (let i = 0; i < gameState.deployedUnits.length; i++) {
-                            const u = gameState.deployedUnits[i];
-                            if (Math.hypot(worldClickX - u.x, worldClickY - u.y) <= 24) {
-                                const names = { FIRE_TRUCK: '소방차', SMOKE_JUMPER: '공중진화대', SUPPLY_TRUCK: '급수지원차' };
-                                selectEntityForControl(u.id, names[u.type]);
-                                return;
-                            }
-                        }
+                    if (!gameState.firefighterActive) {
+                        gameState.ffWaypoint = {
+                            x: Math.max(-230, Math.min(230, worldClickX)),
+                            y: Math.max(-145, Math.min(145, worldClickY))
+                        };
+                    }
+                };
 
-                        if (!gameState.firefighterActive) {
-                            gameState.ffWaypoint = {
-                                x: Math.max(-230, Math.min(230, worldClickX)),
-                                y: Math.max(-145, Math.min(145, worldClickY))
-                            };
-                        }
+                commandCanvas.addEventListener('mousedown', e => {
+                    if (e.button === 0) {
+                        handleCanvasPointerDown(e.clientX, e.clientY);
                     }
                 });
 
+                commandCanvas.addEventListener('touchstart', e => {
+                    if (e.cancelable) e.preventDefault();
+                    if (e.changedTouches.length > 0) {
+                        const t = e.changedTouches[0];
+                        handleCanvasPointerDown(t.clientX, t.clientY);
+                    }
+                }, { passive: false });
+
                 window.addEventListener('mouseup', () => {
+                    isCanvasMouseDown = false;
+                });
+
+                window.addEventListener('touchend', () => {
                     isCanvasMouseDown = false;
                 });
             }
@@ -3389,6 +3489,7 @@
         }
 
         window.onload = function() {
+            bindVirtualPadButtons();
             ensureControlFocus();
             requestAnimationFrame(gameLoop);
         };
